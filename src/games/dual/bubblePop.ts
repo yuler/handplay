@@ -1,9 +1,9 @@
-import { sfx } from '../audio/sfx';
-import type { HandState, Point2D } from '../vision/gestures';
-import { drawHandCursor, drawHandLines, HandLink, sideColor } from './cursor';
-import { FxSystem } from './particles';
-import { CANDY, EMOJI_FONT, font, INK, stickerPill } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+import { sfx } from '../../audio/sfx';
+import type { HandState, Point2D } from '../../vision/gestures';
+import { drawHandCursor, drawHandLines, HandLink, sideColor } from '../cursor';
+import { FxSystem } from '../particles';
+import { CANDY, EMOJI_FONT, font, INK, stickerPill } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 type BubbleKind = 'normal' | 'gold' | 'cloud';
 

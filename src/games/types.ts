@@ -3,6 +3,7 @@ import type { HandState } from '../vision/gestures';
 import type { PoseState } from '../vision/poseEngine';
 
 export type GameId =
+  | 'face-id-pay'
   | 'gesture-rush'
   | 'air-slingshot'
   | 'finger-rune'
@@ -24,7 +25,9 @@ export type GameId =
   | 'mole-nod'
   | 'push-up';
 
-export type SensorMode = 'hand1' | 'hand2' | 'face' | 'pose';
+export type SensorMode = 'none' | 'hand1' | 'hand2' | 'face' | 'pose';
+
+export type CategoryId = 'face' | 'hand' | 'dual' | 'pose';
 
 export interface SensorFrame {
   hand: HandState;
@@ -64,4 +67,5 @@ export interface GameController {
   draw(ctx: CanvasRenderingContext2D, w: number, h: number, frame: SensorFrame): void;
   getHud(): GameHud;
   onTap?(x: number, y: number, w: number, h: number): void;
+  dispose?(): void;
 }

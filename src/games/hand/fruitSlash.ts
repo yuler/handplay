@@ -1,10 +1,10 @@
-import { sfx } from '../audio/sfx';
-import type { Point2D } from '../vision/gestures';
-import { drawHandCursor, drawHandLines } from './cursor';
-import { bottomHint, dist, endCard, Round, segDist } from './kit';
-import { FxSystem } from './particles';
-import { cartoonBall, CANDY, EMOJI_FONT, INK } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+import { sfx } from '../../audio/sfx';
+import type { Point2D } from '../../vision/gestures';
+import { drawHandCursor, drawHandLines } from '../cursor';
+import { bottomHint, dist, endCard, Round, segDist } from '../kit';
+import { FxSystem } from '../particles';
+import { cartoonBall, CANDY, EMOJI_FONT, INK } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 interface Fruit {
   x: number;

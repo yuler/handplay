@@ -1,7 +1,7 @@
 import type { Landmark, NormalizedLandmark, PoseLandmarker } from '@mediapipe/tasks-vision';
 import { getCoverTransform } from './camera';
 import { LOST_MS, type VisionStats } from './handEngine';
-import { createPoseLandmarker, type VisionLoadState } from './visionAssets';
+import { createPoseLandmarker, IDLE_VISION_LOAD, type VisionLoadState } from './visionAssets';
 
 export interface Joint {
   x: number;
@@ -68,7 +68,7 @@ export class PoseEngine {
   public state: PoseState = { ...EMPTY_POSE };
   public stats: VisionStats = { fps: 0, delegate: 'GPU' };
   public ready = false;
-  public load: VisionLoadState = { stage: 'idle', loaded: 0, total: 1 };
+  public load: VisionLoadState = { ...IDLE_VISION_LOAD };
 
   private loadPromise: Promise<void> | null = null;
   private loadListeners = new Set<(s: VisionLoadState) => void>();

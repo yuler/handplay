@@ -1,14 +1,18 @@
-import { GAMES, LOBBY_SECTIONS, type GameMeta } from '../games/catalog';
+import { CATEGORIES, GAMES, gamesByCategory, type CategoryMeta, type GameMeta } from '../games/catalog';
+import type { CategoryId } from '../games/types';
 
 export function tagsHtml(g: GameMeta): string {
-  return [`<span class="mini-tag sensor">${g.sensorTag}</span>`, ...g.tags.map((t) => `<span class="mini-tag">${t}</span>`)].join('');
+  return [
+    `<span class="mini-tag sensor">${g.sensorTag}</span>`,
+    ...g.tags.map((t) => `<span class="mini-tag">${t}</span>`),
+  ].join('');
 }
 
 export function howToHtml(g: GameMeta): string {
   return g.howTo.map((line) => `<li>${line}</li>`).join('');
 }
 
-function gameCardHtml(g: GameMeta): string {
+export function gameCardHtml(g: GameMeta): string {
   return `
             <button class="game-card ${g.theme}" data-game="${g.id}">
               <span id="best-${g.id}" class="best-sticker">✨ 来试试</span>
@@ -21,15 +25,27 @@ function gameCardHtml(g: GameMeta): string {
             </button>`;
 }
 
-function lobbySectionsHtml(): string {
-  return LOBBY_SECTIONS.map(
-    (sec) => `
-        <div class="section-group">
-          <div class="section-label">${sec.label}</div>
-          <div class="card-list">${GAMES.filter((g) => g.sensor === sec.sensor).map(gameCardHtml).join('')}
-          </div>
-        </div>`,
-  ).join('');
+function categoryCardHtml(c: CategoryMeta): string {
+  const count = gamesByCategory(c.id).length;
+  const badge = c.badge ? `<span class="category-badge">${c.badge}</span>` : '';
+  return `
+            <button class="game-card category-card ${c.theme}" data-category="${c.id}">
+              ${badge}
+              <div class="game-icon">${c.icon}</div>
+              <div class="game-meta">
+                <h2>${c.title}</h2>
+                <p>${c.desc}</p>
+                <div class="game-tags">
+                  <span class="mini-tag sensor">${count} 款游戏</span>
+                  <span class="mini-tag">${c.modelNote}</span>
+                </div>
+              </div>
+              <span class="category-arrow" aria-hidden="true">›</span>
+            </button>`;
+}
+
+export function categoryGamesHtml(category: CategoryId): string {
+  return gamesByCategory(category).map(gameCardHtml).join('');
 }
 
 export function mascotSvg(extraClass = ''): string {
@@ -58,7 +74,7 @@ export const APP_HTML = `
 
     <div id="hud" class="hud-bar" style="display:none">
       <div class="hud-group">
-        <button id="btn-home" class="icon-btn" aria-label="返回大厅">🏠</button>
+        <button id="btn-home" class="icon-btn" aria-label="返回分类">🏠</button>
         <div id="hud-score" class="pill score">⭐ 0</div>
       </div>
       <div class="hud-group">
@@ -71,22 +87,36 @@ export const APP_HTML = `
     <button id="tip-banner" class="tip-banner hidden" type="button" aria-label="查看完整玩法提示"></button>
     <div id="fps-tag" class="fps-tag" style="display:none"></div>
 
-    <!-- Lobby -->
+    <!-- Lobby (Category Directory) -->
     <div id="lobby" class="overlay lobby">
       <div class="brand">
         ${mascotSvg('wave')}
         <h1>手手玩</h1>
-        <p class="brand-sub">HandPlay · 手势 + 脸部 ${GAMES.length} 款隔空体感小游戏</p>
+        <p class="brand-sub">HandPlay · ${GAMES.length} 款隔空体感小游戏 · 按需加载</p>
       </div>
 
-      <div id="prefetch-chip" class="prefetch-chip">🧠 正在准备小手识别…</div>
-
-      <div class="lobby-sections">${lobbySectionsHtml()}</div>
+      <div class="card-list category-list">
+        ${CATEGORIES.map(categoryCardHtml).join('')}
+      </div>
 
       <p class="privacy-note">
-        给家长：对着前置摄像头隔空开玩，手势/脸部都能玩。<br/>
+        给家长：点进具体游戏时才会按需申请摄像头与加载对应 AI 模型。<br/>
         🔒 画面只在这台手机本机内存推理，绝不会上传。
       </p>
+    </div>
+
+    <!-- Category Sub-page -->
+    <div id="category-view" class="overlay lobby hidden">
+      <div class="category-topbar">
+        <button id="cat-back" class="btn-back" type="button">← 全部专区</button>
+        <span id="cat-model-pill" class="mini-tag sensor"></span>
+      </div>
+      <div class="category-hero">
+        <div id="cat-icon" class="game-icon category-hero-icon"></div>
+        <h2 id="cat-title" class="category-hero-title"></h2>
+        <p id="cat-desc" class="category-hero-desc"></p>
+      </div>
+      <div id="cat-cards" class="card-list"></div>
     </div>
 
     <!-- Loader / Error -->
@@ -95,11 +125,12 @@ export const APP_HTML = `
         ${mascotSvg('bounce')}
         <div id="loader-title" class="loader-title">准备开玩啦！</div>
         <div id="loader-steps" class="loader-steps">
-          <div class="step"><span>📷 摄像头</span><b id="step-cam">请点「允许」</b></div>
-          <div class="step"><span id="step-model-label">🧠 小手识别</span><b id="step-model">下载中</b></div>
+          <div id="step-cam-row" class="step"><span>📷 摄像头</span><b id="step-cam">请点「允许」</b></div>
+          <div id="step-model-row" class="step"><span id="step-model-label">🧠 小手识别</span><b id="step-model">准备中…</b></div>
         </div>
         <div id="loader-bar" class="progress-bar"><div id="loader-fill" class="progress-fill"></div></div>
         <div id="loader-pct" class="loader-pct">0%</div>
+        <div id="loader-detail" class="loader-detail"></div>
       </div>
     </div>
 
@@ -112,7 +143,7 @@ export const APP_HTML = `
         <ul id="ready-howto" class="howto-list"></ul>
         <div id="ready-tags" class="game-tags ready-tags"></div>
         <button id="ready-start" class="btn btn-primary btn-start">▶ 开始</button>
-        <button id="ready-home" class="btn-link">🏠 回大厅</button>
+        <button id="ready-home" class="btn-link">🏠 返回专区</button>
       </div>
     </div>
 
@@ -135,7 +166,7 @@ export const APP_HTML = `
         <div id="err-msg" class="error-msg"></div>
         <div class="btn-col">
           <button id="err-retry" class="btn btn-primary"></button>
-          <button id="err-home" class="btn btn-ghost">🏠 回大厅</button>
+          <button id="err-home" class="btn btn-ghost">🏠 返回专区</button>
         </div>
       </div>
     </div>

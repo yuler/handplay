@@ -2,17 +2,18 @@ import './style.css';
 import './ui/overlays.css';
 import { sfx } from './audio/sfx';
 import { refreshBestTags, saveBest } from './bestScores';
-import { GAME_MAP, type GameMeta } from './games/catalog';
-import type { GameController, GameId, GameOverSummary } from './games/types';
-import { currentState, parseRoute, playPath, pushRoute, replaceRoute } from './router';
+import { CATEGORY_MAP, GAME_MAP, type GameMeta } from './games/catalog';
+import type { CategoryId, GameController, GameId, GameOverSummary } from './games/types';
+import { categoryPath, currentState, parseRoute, playPath, pushRoute, replaceRoute } from './router';
 import { GameRuntime } from './runtime';
 import { popConfetti } from './ui/confetti';
-import { APP_HTML, howToHtml, tagsHtml } from './ui/markup';
+import { APP_HTML, categoryGamesHtml, howToHtml, tagsHtml } from './ui/markup';
 import { describeStartError } from './ui/startError';
 import { CameraManager } from './vision/camera';
 import { FaceEngine } from './vision/faceEngine';
 import { HandEngine, type VisionLoadState } from './vision/handEngine';
 import { PoseEngine } from './vision/poseEngine';
+import { formatBytes, formatSpeed } from './vision/visionAssets';
 
 const LOBBY_TITLE = '手手玩 · HandPlay 隔空小游戏';
 
@@ -25,14 +26,22 @@ const canvasEl = $('canvas') as HTMLCanvasElement;
 
 const hudEl = $('hud');
 const lobbyEl = $('lobby');
-const prefetchChip = $('prefetch-chip');
+const categoryEl = $('category-view');
+const catIcon = $('cat-icon');
+const catTitle = $('cat-title');
+const catDesc = $('cat-desc');
+const catModelPill = $('cat-model-pill');
+const catCards = $('cat-cards');
 const loaderEl = $('loader');
 const loaderTitle = $('loader-title');
+const stepCamRow = $('step-cam-row');
+const stepModelRow = $('step-model-row');
 const stepCam = $('step-cam');
 const stepModelLabel = $('step-model-label');
 const stepModel = $('step-model');
 const loaderFill = $('loader-fill');
 const loaderPct = $('loader-pct');
+const loaderDetail = $('loader-detail');
 const readyEl = $('ready');
 const readyCard = $('ready-card');
 const helpModalEl = $('help-modal');
@@ -72,8 +81,9 @@ const runtime = new GameRuntime({
   countdownNum: $('countdown-num'),
 });
 
-type Screen = 'lobby' | 'ready' | 'loading' | 'playing' | 'result' | 'error';
+type Screen = 'lobby' | 'category' | 'ready' | 'loading' | 'playing' | 'result' | 'error';
 let screen: Screen = 'lobby';
+let currentCategory: CategoryId | null = null;
 let currentId: GameId | null = null;
 /** Bumped on every navigation so stale async starts/resumes bail out */
 let navToken = 0;
@@ -82,56 +92,53 @@ let tipTimer = 0;
 let helpOpen = false;
 let retryAction: (() => void) | null = null;
 
-refreshBestTags();
-
-// ---- Background prefetch while the lobby is on screen (no camera request here) ----
-let lastChipText = '';
-handEngine.onLoadChange((s: VisionLoadState) => {
-  const pct = Math.round(Math.min(1, s.loaded / Math.max(1, s.total)) * 100);
-  const text =
-    s.stage === 'ready'
-      ? '✅ 准备好啦，点一张卡片开玩！'
-      : s.stage === 'init'
-        ? '🧠 马上就好…'
-        : s.stage === 'error'
-          ? '📶 网络有点慢，点卡片时会再试一次'
-          : s.stage === 'download'
-            ? `🧠 正在准备 AI 识别… ${pct}%`
-            : '🧠 正在准备 AI 识别…';
-  if (text === lastChipText) return;
-  lastChipText = text;
-  prefetchChip.textContent = text;
-  prefetchChip.classList.toggle('ready', s.stage === 'ready');
-});
-
-requestAnimationFrame(() =>
-  window.setTimeout(() => {
-    handEngine
-      .preload()
-      .catch((err) => console.warn('[HandPlay] hand prefetch failed, will retry on start:', err));
-  }, 0),
-);
-
-// ---- Loader ----
+// ---- Loader (on-demand camera + model size & speed) ----
 function renderLoader(modelName: string, cameraReady: boolean, load: VisionLoadState) {
   const dl = Math.min(1, load.loaded / Math.max(1, load.total));
   const model =
-    load.stage === 'ready' ? 1 : load.stage === 'init' ? 0.9 : load.stage === 'download' ? dl * 0.85 : 0;
+    load.stage === 'ready' ? 1 : load.stage === 'init' ? 0.92 : load.stage === 'download' ? dl * 0.86 : 0;
   const pct = Math.round((model * 0.85 + (cameraReady ? 0.15 : 0)) * 100);
   loaderFill.style.width = `${Math.max(4, pct)}%`;
   loaderPct.textContent = `${pct}%`;
 
   stepCam.textContent = cameraReady ? '好啦 ✓' : '请点「允许」';
   stepCam.classList.toggle('done', cameraReady);
+
+  const isCached = load.fromCache && load.total > 1;
   stepModel.textContent =
     load.stage === 'ready'
       ? '好啦 ✓'
       : load.stage === 'init'
-        ? '唤醒中…'
+        ? isCached
+          ? '缓存秒开中…'
+          : '唤醒中…'
         : load.stage === 'download'
-          ? `下载中 ${Math.round(dl * 100)}%`
+          ? isCached
+            ? '读取缓存…'
+            : `下载中 ${Math.round(dl * 100)}%`
           : '准备中…';
   stepModel.classList.toggle('done', load.stage === 'ready');
+
+  if (load.total > 1) {
+    if (isCached) {
+      loaderDetail.textContent = `⚡ 本地缓存秒开（${formatBytes(load.total)}）`;
+      loaderDetail.classList.add('cached');
+    } else if (load.stage === 'download') {
+      const speed = formatSpeed(load.bytesPerSec);
+      const sizeText = `${formatBytes(load.loaded)} / ${formatBytes(load.total)}`;
+      loaderDetail.textContent = speed ? `${sizeText} · ${speed}` : sizeText;
+      loaderDetail.classList.remove('cached');
+    } else if (load.stage === 'init' || load.stage === 'ready') {
+      loaderDetail.textContent = `模型大小 ${formatBytes(load.total)} · 已缓存到本地`;
+      loaderDetail.classList.add('cached');
+    } else {
+      loaderDetail.textContent = '';
+      loaderDetail.classList.remove('cached');
+    }
+  } else {
+    loaderDetail.textContent = '';
+    loaderDetail.classList.remove('cached');
+  }
 
   loaderTitle.textContent =
     cameraReady && load.stage === 'ready'
@@ -174,14 +181,17 @@ function closeHelp() {
   helpModalEl.classList.add('hidden');
   sfx.tap();
   if (screen !== 'playing') return;
-  if (camera.live) runtime.resumeImmediate();
+  const needCam = currentId ? GAME_MAP[currentId].sensor !== 'none' : true;
+  if (!needCam || camera.live) runtime.resumeImmediate();
   else void resumeAfterPause();
 }
 
 function hideOverlays() {
   helpOpen = false;
   hideTipBanner();
-  for (const el of [lobbyEl, readyEl, helpModalEl, loaderEl, errorEl, resultEl]) el.classList.add('hidden');
+  for (const el of [lobbyEl, categoryEl, readyEl, helpModalEl, loaderEl, errorEl, resultEl]) {
+    el.classList.add('hidden');
+  }
 }
 
 function showStartError(err: unknown, retry: () => void) {
@@ -248,21 +258,35 @@ function beginRound(game: GameController) {
   screen = 'playing';
   helpOpen = false;
   resetVision();
-  videoEl.classList.remove('hidden');
+  if (game.sensor !== 'none') videoEl.classList.remove('hidden');
+  else videoEl.classList.add('hidden');
   hudEl.style.display = 'flex';
   runtime.start(game);
   showTipBanner(GAME_MAP[game.id]);
   sfx.go();
 }
 
-/** Every entry goes through the camera gate, even when the stream looks healthy. */
+/** On-demand gate: only requests camera & loads the exact model required by the chosen game. */
 async function startGame(id: GameId) {
   const token = ++navToken;
   const meta = GAME_MAP[id];
   currentId = id;
+  currentCategory = meta.category;
   sfx.unlock();
   hideOverlays();
   document.title = `${meta.title} · 手手玩`;
+
+  if (meta.sensor === 'none') {
+    screen = 'loading';
+    try {
+      const Ctor = await meta.load();
+      if (token !== navToken) return;
+      beginRound(new Ctor(onFinish));
+    } catch (err) {
+      if (token === navToken) showStartError(err, () => void startGame(id));
+    }
+    return;
+  }
 
   const needFace = meta.sensor === 'face';
   const needPose = meta.sensor === 'pose';
@@ -273,6 +297,8 @@ async function startGame(id: GameId) {
   let unsubscribe = () => {};
 
   screen = 'loading';
+  stepCamRow.style.display = '';
+  stepModelRow.style.display = '';
   const showLoader = () => {
     if (token !== navToken || screen !== 'loading') return;
     stepModelLabel.textContent = needPose ? '💪 身体识别' : needFace ? '😜 脸部识别' : '🧠 小手识别';
@@ -280,7 +306,6 @@ async function startGame(id: GameId) {
     loaderEl.classList.remove('hidden');
     unsubscribe = engine.onLoadChange((s) => renderLoader(modelName, cameraReady, s));
   };
-  // The fast path normally resolves within a frame or two; only show progress if it stalls
   const slowTimer = quick ? window.setTimeout(showLoader, 400) : 0;
   if (!quick) {
     showLoader();
@@ -322,11 +347,13 @@ async function restartGame() {
   sfx.again();
   resultEl.classList.add('hidden');
   screen = 'loading';
-  try {
-    await camera.ensureReady(videoEl);
-  } catch (err) {
-    if (token === navToken) showStartError(err, () => void restartGame());
-    return;
+  if (game.sensor !== 'none') {
+    try {
+      await camera.ensureReady(videoEl);
+    } catch (err) {
+      if (token === navToken) showStartError(err, () => void restartGame());
+      return;
+    }
   }
   if (token !== navToken) return;
   game.reset();
@@ -337,11 +364,14 @@ async function restartGame() {
 async function resumeAfterPause() {
   if (!runtime.paused) return;
   const token = navToken;
-  try {
-    await camera.ensureReady(videoEl);
-  } catch (err) {
-    if (token === navToken) showStartError(err, retryResume);
-    return;
+  const needCam = runtime.game?.sensor !== 'none';
+  if (needCam) {
+    try {
+      await camera.ensureReady(videoEl);
+    } catch (err) {
+      if (token === navToken) showStartError(err, retryResume);
+      return;
+    }
   }
   if (token !== navToken || !runtime.paused) return;
   resetVision();
@@ -370,9 +400,26 @@ function teardown() {
 function showLobby() {
   teardown();
   screen = 'lobby';
+  currentCategory = null;
   document.title = LOBBY_TITLE;
-  refreshBestTags();
   lobbyEl.classList.remove('hidden');
+}
+
+function showCategory(category: CategoryId) {
+  teardown();
+  const meta = CATEGORY_MAP[category];
+  screen = 'category';
+  currentCategory = category;
+  document.title = `${meta.title} · 手手玩`;
+  catIcon.textContent = meta.icon;
+  catIcon.className = `game-icon category-hero-icon ${meta.theme}`;
+  catTitle.textContent = meta.title;
+  catDesc.textContent = meta.desc;
+  catModelPill.textContent = meta.modelNote;
+  catCards.innerHTML = categoryGamesHtml(category);
+  refreshBestTags();
+  categoryEl.scrollTop = 0;
+  categoryEl.classList.remove('hidden');
 }
 
 function fillReadyCard(meta: GameMeta) {
@@ -389,6 +436,7 @@ function showReady(id: GameId) {
   const meta = GAME_MAP[id];
   screen = 'ready';
   currentId = id;
+  currentCategory = meta.category;
   document.title = `${meta.title} · 手手玩`;
   fillReadyCard(meta);
   readyEl.classList.remove('hidden');
@@ -409,15 +457,39 @@ function applyRoute() {
     }
     return;
   }
-  if (currentId === route.id && screen !== 'lobby') return;
+  if (route.name === 'category') {
+    if (screen !== 'category' || currentCategory !== route.category) {
+      if (screen !== 'lobby' && screen !== 'ready') sfx.back();
+      showCategory(route.category);
+    }
+    return;
+  }
+  if (currentId === route.id && screen !== 'lobby' && screen !== 'category') return;
   showReady(route.id);
 }
 
-function goHome() {
+function goBackToCategory() {
+  const st = currentState();
+  if (st.fromCategory) {
+    history.back();
+    return;
+  }
+  if (screen !== 'ready') sfx.back();
+  const target = currentCategory ?? (currentId ? GAME_MAP[currentId].category : null);
+  if (target) {
+    replaceRoute(categoryPath(target));
+    showCategory(target);
+  } else {
+    replaceRoute('/');
+    showLobby();
+  }
+}
+
+function goLobby() {
   if (currentState().fromLobby) {
     history.back();
   } else {
-    if (screen !== 'ready') sfx.back();
+    sfx.back();
     replaceRoute('/');
     showLobby();
   }
@@ -448,17 +520,30 @@ window.addEventListener('pageshow', onVisible);
 // ---- Bindings ----
 document.addEventListener('pointerup', () => sfx.unlock(), { passive: true });
 
-document.querySelectorAll<HTMLButtonElement>('.game-card').forEach((btn) => {
+document.querySelectorAll<HTMLButtonElement>('.category-card').forEach((btn) => {
   btn.addEventListener('click', (e) => {
     e.preventDefault();
     if (screen !== 'lobby') return;
-    const id = btn.dataset.game as GameId;
+    const cat = btn.dataset.category as CategoryId;
     sfx.unlock();
     sfx.tap();
-    pushRoute(playPath(id), { fromLobby: true });
-    void startGame(id);
+    pushRoute(categoryPath(cat), { fromLobby: true });
+    showCategory(cat);
   });
 });
+
+catCards.addEventListener('click', (e) => {
+  if (screen !== 'category' || !currentCategory) return;
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.game-card');
+  if (!btn) return;
+  const id = btn.dataset.game as GameId;
+  sfx.unlock();
+  sfx.tap();
+  pushRoute(playPath(id), { fromCategory: currentCategory });
+  void startGame(id);
+});
+
+$('cat-back').addEventListener('click', goLobby);
 
 $('ready-start').addEventListener('click', () => {
   if (screen !== 'ready' || !currentId) return;
@@ -466,15 +551,15 @@ $('ready-start').addEventListener('click', () => {
   sfx.tap();
   void startGame(currentId);
 });
-$('ready-home').addEventListener('click', goHome);
-$('err-home').addEventListener('click', goHome);
+$('ready-home').addEventListener('click', goBackToCategory);
+$('err-home').addEventListener('click', goBackToCategory);
 errRetry.addEventListener('click', () => {
   sfx.unlock();
   sfx.click();
   retryAction?.();
 });
-$('btn-home').addEventListener('click', goHome);
-$('res-home').addEventListener('click', goHome);
+$('btn-home').addEventListener('click', goBackToCategory);
+$('res-home').addEventListener('click', goBackToCategory);
 $('res-again').addEventListener('click', () => {
   if (screen === 'result') void restartGame();
 });
@@ -496,6 +581,7 @@ btnMute.addEventListener('click', () => {
   } else {
     sfx.toggle(false);
     sfx.muted = true;
+    if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
   }
   btnMute.textContent = sfx.muted ? '🔇' : '🔊';
 });

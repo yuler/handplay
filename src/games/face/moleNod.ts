@@ -1,9 +1,9 @@
-import { sfx } from '../audio/sfx';
-import { drawFaceOverlay } from '../vision/faceEngine';
-import { bottomHint, emojiAt, endCard, Round } from './kit';
-import { FxSystem } from './particles';
-import { CANDY, INK } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+import { sfx } from '../../audio/sfx';
+import { drawFaceOverlay } from '../../vision/faceEngine';
+import { bottomHint, emojiAt, endCard, Round } from '../kit';
+import { FxSystem } from '../particles';
+import { CANDY, INK } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 export const HOLE_Y = 0.62;
 

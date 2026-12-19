@@ -1,4 +1,4 @@
-import type { Joint, PoseState } from '../vision/poseEngine';
+import type { Joint, PoseState } from '../../vision/poseEngine';
 
 /** Straight enough to be the top of a rep. */
 export const STRAIGHT_ANGLE = 150;

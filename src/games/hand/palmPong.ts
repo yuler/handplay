@@ -1,9 +1,9 @@
-import { sfx } from '../audio/sfx';
-import { drawHandCursor, drawHandLines } from './cursor';
-import { bottomHint, dist, endCard, Round } from './kit';
-import { FxSystem } from './particles';
-import { cartoonBall, CANDY, INK } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+import { sfx } from '../../audio/sfx';
+import { drawHandCursor, drawHandLines } from '../cursor';
+import { bottomHint, dist, endCard, Round } from '../kit';
+import { FxSystem } from '../particles';
+import { cartoonBall, CANDY, INK } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 interface Brick {
   x: number;

@@ -1,13 +1,13 @@
-import { sfx } from '../audio/sfx';
+import { sfx } from '../../audio/sfx';
 import {
   GESTURE_LIST,
   GESTURE_MAP,
   type GestureId,
-} from '../vision/gestures';
-import { drawHandLines } from './cursor';
-import { FxSystem } from './particles';
-import { CANDY, EMOJI_FONT, font, INK, stickerPill } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+} from '../../vision/gestures';
+import { drawHandLines } from '../cursor';
+import { FxSystem } from '../particles';
+import { CANDY, EMOJI_FONT, font, INK, stickerPill } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 interface PromptCard {
   target: Exclude<GestureId, 'none'>;

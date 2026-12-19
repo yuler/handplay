@@ -1,9 +1,9 @@
-import { sfx } from '../audio/sfx';
-import type { Point2D } from '../vision/gestures';
-import { drawHandCursor, drawHandLines, HandLink } from './cursor';
-import { FxSystem } from './particles';
-import { cartoonBall, CANDY, EMOJI_FONT, INK, stickerPill } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+import { sfx } from '../../audio/sfx';
+import type { Point2D } from '../../vision/gestures';
+import { drawHandCursor, drawHandLines, HandLink } from '../cursor';
+import { FxSystem } from '../particles';
+import { cartoonBall, CANDY, EMOJI_FONT, INK, stickerPill } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 interface Target {
   id: number;

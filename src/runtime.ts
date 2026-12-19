@@ -12,7 +12,7 @@ const PROMPT_GRACE_SEC = 0.8;
 const MISSING_SEC = 1.0;
 const COUNT_STEP_MS = 700;
 
-const PROMPT_TEXT: Record<SensorMode, string> = {
+const PROMPT_TEXT: Record<Exclude<SensorMode, 'none'>, string> = {
   hand1: '把小手放到镜头前 ✋',
   hand2: '把小手放到镜头前 ✋',
   face: '把脸对准镜头 😊',
@@ -87,6 +87,7 @@ export class GameRuntime {
 
   stop() {
     this.cancelCountdown();
+    this.game?.dispose?.();
     this.game = null;
     this.run = 'running';
     this.setPrompt(null);
@@ -150,8 +151,9 @@ export class GameRuntime {
   }
 
   private setPrompt(sensor: SensorMode | null) {
-    this.d.prompt.classList.toggle('hidden', !sensor);
-    if (sensor) this.d.prompt.textContent = PROMPT_TEXT[sensor];
+    const show = Boolean(sensor && sensor !== 'none');
+    this.d.prompt.classList.toggle('hidden', !show);
+    if (sensor && sensor !== 'none') this.d.prompt.textContent = PROMPT_TEXT[sensor];
   }
 
   tick(ts: number) {
@@ -169,7 +171,7 @@ export class GameRuntime {
     const pose = mode === 'pose' ? this.d.pose.update(vw, vh) : EMPTY_POSE;
     const frame = { hand, hands, face, pose, video: this.d.video };
 
-    if (this.run === 'running' || this.run === 'missing') {
+    if (mode !== 'none' && (this.run === 'running' || this.run === 'missing')) {
       const present =
         mode === 'face' ? face.present : mode === 'pose' ? pose.present : mode === 'hand2' ? hands.length > 0 : hand.present;
       this.elapsed += dt;
@@ -194,7 +196,7 @@ export class GameRuntime {
     game.draw(ctx, vw, vh, frame);
     this.renderHud(game);
 
-    if (DEBUG) {
+    if (DEBUG && mode !== 'none') {
       const stats = mode === 'face' ? this.d.face.stats : mode === 'pose' ? this.d.pose.stats : this.d.hand.stats;
       const modeTag = mode === 'face' ? 'FACE' : mode === 'pose' ? 'POSE' : mode === 'hand2' ? '2H' : '1H';
       this.d.fpsTag.textContent = `${modeTag} · ${stats.delegate} · ${stats.fps} fps · ${this.run}`;

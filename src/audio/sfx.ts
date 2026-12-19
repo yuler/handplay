@@ -348,6 +348,23 @@ class SoundEngine {
     this.vibrate([12, 24, 14]);
   }
 
+  /** Crisp Face ID step verified tick */
+  faceIdStep(step = 0) {
+    const notes = [880, 987.77, 1174.66, 1318.5];
+    const f = notes[Math.min(notes.length - 1, Math.max(0, step))];
+    this.tone(f, f * 1.04, 0.09, 'sine', 0.14, 0);
+    this.tone(f * 1.5, f * 1.5, 0.08, 'triangle', 0.06, 0.03);
+    this.vibrate(14);
+  }
+
+  /** Iconic Apple Pay-like two-tone bright chime on Face ID payment success */
+  paySuccess() {
+    this.tone(1046.5, 1046.5, 0.14, 'sine', 0.16, 0);
+    this.tone(1567.98, 1567.98, 0.34, 'sine', 0.18, 0.11);
+    this.tone(2093, 2093, 0.28, 'triangle', 0.08, 0.11);
+    this.vibrate([18, 35, 28]);
+  }
+
   finish() {
     this.tone(523.25, 523.25, 0.15, 'triangle', 0.15, 0);
     this.tone(659.25, 659.25, 0.15, 'triangle', 0.15, 0.12);

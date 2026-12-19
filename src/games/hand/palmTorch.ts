@@ -1,9 +1,9 @@
-import { sfx } from '../audio/sfx';
-import { drawHandCursor, drawHandLines } from './cursor';
-import { bottomHint, cameraVeil, dist, emojiAt, endCard, Round } from './kit';
-import { FxSystem } from './particles';
-import { CANDY } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+import { sfx } from '../../audio/sfx';
+import { drawHandCursor, drawHandLines } from '../cursor';
+import { bottomHint, cameraVeil, dist, emojiAt, endCard, Round } from '../kit';
+import { FxSystem } from '../particles';
+import { CANDY } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 interface Pet {
   x: number;

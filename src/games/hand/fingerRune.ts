@@ -1,16 +1,16 @@
-import { sfx } from '../audio/sfx';
-import type { Point2D } from '../vision/gestures';
+import { sfx } from '../../audio/sfx';
+import type { Point2D } from '../../vision/gestures';
 import {
   drawRuneIcon,
   recognizeRune,
   RUNE_LIST,
   RUNE_MAP,
   type RuneId,
-} from '../vision/runeRecognizer';
-import { drawHandCursor, drawHandLines, HandLink } from './cursor';
-import { FxSystem } from './particles';
-import { CANDY, EMOJI_FONT, font, INK, stickerPill } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+} from '../../vision/runeRecognizer';
+import { drawHandCursor, drawHandLines, HandLink } from '../cursor';
+import { FxSystem } from '../particles';
+import { CANDY, EMOJI_FONT, font, INK, stickerPill } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 interface Monster {
   id: number;

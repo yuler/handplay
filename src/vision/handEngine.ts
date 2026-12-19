@@ -2,7 +2,12 @@ import type { HandLandmarker, NormalizedLandmark } from '@mediapipe/tasks-vision
 import { type CoverTransform, getCoverTransform } from './camera';
 import { classifyHandGesture, type HandState, type Point2D } from './gestures';
 import { OneEuroFilterArray } from './oneEuro';
-import { createHandLandmarker, type DelegateKind, type VisionLoadState } from './visionAssets';
+import {
+  createHandLandmarker,
+  IDLE_VISION_LOAD,
+  type DelegateKind,
+  type VisionLoadState,
+} from './visionAssets';
 
 export type { DelegateKind, VisionLoadState } from './visionAssets';
 
@@ -87,7 +92,7 @@ export class HandEngine {
   private sampleSeq = 0;
   public stats: VisionStats = { fps: 0, delegate: 'GPU' };
   public ready = false;
-  public load: VisionLoadState = { stage: 'idle', loaded: 0, total: 1 };
+  public load: VisionLoadState = { ...IDLE_VISION_LOAD };
 
   private loadPromise: Promise<void> | null = null;
   private loadListeners = new Set<(s: VisionLoadState) => void>();

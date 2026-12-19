@@ -1,4 +1,4 @@
-import { CANDY, INK } from './theme';
+import { CANDY, INK } from '../theme';
 
 export type PufferMood = 'follow' | 'chomp' | 'dizzy' | 'laser' | 'fever';
 

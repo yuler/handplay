@@ -1,8 +1,8 @@
-import { sfx } from '../audio/sfx';
-import { drawFaceOverlay, type FaceState } from '../vision/faceEngine';
-import { FxSystem } from './particles';
-import { CANDY, EMOJI_FONT, font, INK, stickerPill } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+import { sfx } from '../../audio/sfx';
+import { drawFaceOverlay, type FaceState } from '../../vision/faceEngine';
+import { FxSystem } from '../particles';
+import { CANDY, EMOJI_FONT, font, INK, stickerPill } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 type ChallengeMode = 'blink' | 'laugh';
 type Phase = 'ready' | 'surviving' | 'caught';

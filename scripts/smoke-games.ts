@@ -1,12 +1,12 @@
 import { GAMES } from '../src/games/catalog';
-import { BALL_Y } from '../src/games/palmPong';
-import { FISH_Y } from '../src/games/airFishing';
-import { BASKET_X, BASKET_Y, JELLY_Y } from '../src/games/jellyPinch';
-import { LANTERN_Y, IGNITE_DWELL } from '../src/games/fingerFirework';
-import { DRUM_Y } from '../src/games/fingerDrum';
-import { PET_Y } from '../src/games/palmTorch';
-import { COIN_Y, JAR_Y } from '../src/games/coinMagnet';
-import { SERVE_Y } from '../src/games/fruitSlash';
+import { BALL_Y } from '../src/games/hand/palmPong';
+import { FISH_Y } from '../src/games/hand/airFishing';
+import { BASKET_X, BASKET_Y, JELLY_Y } from '../src/games/hand/jellyPinch';
+import { LANTERN_Y, IGNITE_DWELL } from '../src/games/hand/fingerFirework';
+import { DRUM_Y } from '../src/games/hand/fingerDrum';
+import { PET_Y } from '../src/games/hand/palmTorch';
+import { COIN_Y, JAR_Y } from '../src/games/hand/coinMagnet';
+import { SERVE_Y } from '../src/games/hand/fruitSlash';
 import { EMPTY_FACE, type FaceState } from '../src/vision/faceEngine';
 import { EMPTY_HAND, type HandState } from '../src/vision/handEngine';
 import { EMPTY_POSE, type PoseState } from '../src/vision/poseEngine';
@@ -150,6 +150,39 @@ scripts.push(
 );
 
 scripts.push(play('mole-nod', [{ dt: 0.05, face: faceAt({ yaw: 0, pitch: 0.6 }) }]));
+
+const faceIdPay = (async () => {
+  const game = await loadGame('face-id-pay');
+  game.reset();
+  const feedFace = (extra: Partial<FaceState>, n: number, dt = 0.05) => {
+    const f = frame(EMPTY_HAND, faceAt(extra));
+    for (let i = 0; i < n; i++) {
+      game.update(dt, W, H, f);
+      game.draw(ctx, W, H, f);
+    }
+  };
+  // Align face in circle (~0.4s), then perform all possible liveness actions in turn
+  feedFace({}, 10);
+  const actions: Array<Partial<FaceState>> = [
+    { blinkL: 0.85, blinkR: 0.85 },
+    { yaw: -0.5 },
+    { yaw: 0.5 },
+    { pitch: 0.5 },
+    { jawOpen: 0.6 },
+    { smile: 0.7 },
+  ];
+  for (let round = 0; round < 3 && game.getHud().score === 0; round++) {
+    for (const act of actions) {
+      feedFace({}, 2); // reset blink arming
+      feedFace(act, 8);
+    }
+  }
+  if (game.getHud().score !== 1) {
+    throw new Error(`face-id-pay expected 1 completed payment, got ${game.getHud().score}`);
+  }
+  game.dispose?.();
+  console.log('ok  Face ID 刷脸支付  1');
+})();
 
 async function loadGame(id: (typeof GAMES)[number]['id']): Promise<GameController> {
   const meta = GAMES.find((g) => g.id === id);
@@ -317,5 +350,5 @@ const crash = (async () => {
   console.log(`ok  catalog ${GAMES.length} games draw`);
 })();
 
-await Promise.all([...scripts, crash, motion, pushup]);
+await Promise.all([...scripts, crash, motion, pushup, faceIdPay]);
 console.log('smoke passed');

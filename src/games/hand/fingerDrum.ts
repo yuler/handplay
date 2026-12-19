@@ -1,10 +1,10 @@
-import { sfx } from '../audio/sfx';
-import type { Point2D } from '../vision/gestures';
-import { drawHandCursor, drawHandLines } from './cursor';
-import { bottomHint, dist, endCard, Round } from './kit';
-import { FxSystem } from './particles';
-import { CANDY, INK } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+import { sfx } from '../../audio/sfx';
+import type { Point2D } from '../../vision/gestures';
+import { drawHandCursor, drawHandLines } from '../cursor';
+import { bottomHint, dist, endCard, Round } from '../kit';
+import { FxSystem } from '../particles';
+import { CANDY, INK } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 interface Drum {
   x: number;

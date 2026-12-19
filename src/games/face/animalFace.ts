@@ -1,5 +1,5 @@
-import { sfx } from '../audio/sfx';
-import { drawFaceOverlay } from '../vision/faceEngine';
+import { sfx } from '../../audio/sfx';
+import { drawFaceOverlay } from '../../vision/faceEngine';
 import {
   ANIMAL_PROMPTS,
   type AnimalId,
@@ -7,9 +7,9 @@ import {
   captureAnimalSnapshot,
   drawAnimalSticker,
 } from './animalFaceArt';
-import { FxSystem } from './particles';
-import { CANDY, EMOJI_FONT, font, INK, stickerPill } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+import { FxSystem } from '../particles';
+import { CANDY, EMOJI_FONT, font, INK, stickerPill } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 const ROUND_SECONDS = 45;
 const HOLD_TARGET_SEC = 0.26;

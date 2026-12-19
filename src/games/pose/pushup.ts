@@ -1,10 +1,10 @@
-import { sfx } from '../audio/sfx';
-import { EMPTY_POSE, drawPoseStick, type PoseState } from '../vision/poseEngine';
-import { endCard, Round } from './kit';
-import { FxSystem } from './particles';
+import { sfx } from '../../audio/sfx';
+import { EMPTY_POSE, drawPoseStick, type PoseState } from '../../vision/poseEngine';
+import { endCard, Round } from '../kit';
+import { FxSystem } from '../particles';
 import { BENT_ANGLE, PushCounter, samplePose, STRAIGHT_ANGLE } from './pushupRep';
-import { CANDY, font, INK, stickerPill } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+import { CANDY, font, INK, stickerPill } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 const ARM_SEC = 0.4;
 

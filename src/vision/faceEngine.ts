@@ -3,7 +3,7 @@ import { getCoverTransform } from './camera';
 import type { Point2D } from './gestures';
 import { LOST_MS, type VisionStats } from './handEngine';
 import { OneEuroFilterArray } from './oneEuro';
-import { createFaceLandmarker, type VisionLoadState } from './visionAssets';
+import { createFaceLandmarker, IDLE_VISION_LOAD, type VisionLoadState } from './visionAssets';
 
 export interface FaceState {
   present: boolean;
@@ -82,7 +82,7 @@ export class FaceEngine {
   public state: FaceState = { ...EMPTY_FACE };
   public stats: VisionStats = { fps: 0, delegate: 'GPU' };
   public ready = false;
-  public load: VisionLoadState = { stage: 'idle', loaded: 0, total: 1 };
+  public load: VisionLoadState = { ...IDLE_VISION_LOAD };
 
   private loadPromise: Promise<void> | null = null;
   private loadListeners = new Set<(s: VisionLoadState) => void>();

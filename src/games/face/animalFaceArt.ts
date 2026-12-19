@@ -1,6 +1,6 @@
-import { getCoverTransform } from '../vision/camera';
-import type { FaceState } from '../vision/faceEngine';
-import { CANDY, EMOJI_FONT, font, INK, stickerPill } from './theme';
+import { getCoverTransform } from '../../vision/camera';
+import type { FaceState } from '../../vision/faceEngine';
+import { CANDY, EMOJI_FONT, font, INK, stickerPill } from '../theme';
 
 export type AnimalId = 'lion' | 'puffer' | 'bear' | 'puppy' | 'owl' | 'fox';
 

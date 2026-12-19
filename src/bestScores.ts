@@ -35,6 +35,8 @@ export function refreshBestTags() {
       el.textContent = '✨ 来试试';
     } else if (id === 'no-blink') {
       el.textContent = `🏆 ${(score / 10).toFixed(1)} 秒`;
+    } else if (id === 'face-id-pay') {
+      el.textContent = `🛒 最多 ${score} 件`;
     } else {
       el.textContent = `🏆 最高 ${score}`;
     }

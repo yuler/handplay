@@ -1,4 +1,4 @@
-import { CANDY, INK } from './theme';
+import { CANDY, INK } from '../theme';
 
 export interface KittyVisualState {
   x: number;

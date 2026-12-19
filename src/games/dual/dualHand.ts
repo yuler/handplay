@@ -1,13 +1,13 @@
-import { sfx } from '../audio/sfx';
+import { sfx } from '../../audio/sfx';
 import {
   GESTURE_MAP,
   type GestureId,
   type HandState,
-} from '../vision/gestures';
-import { drawHandLines, SIDE_COLORS } from './cursor';
-import { FxSystem } from './particles';
-import { CANDY, EMOJI_FONT, font, INK, stickerPill } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+} from '../../vision/gestures';
+import { drawHandLines, SIDE_COLORS } from '../cursor';
+import { FxSystem } from '../particles';
+import { CANDY, EMOJI_FONT, font, INK, stickerPill } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 type DualGesture = Exclude<GestureId, 'none' | 'ok'>;
 

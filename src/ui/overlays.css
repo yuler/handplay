@@ -198,3 +198,118 @@
     animation: none;
   }
 }
+
+/* ---------- Category Directory & Sub-page ---------- */
+.game-card.faceid {
+  background: linear-gradient(160deg, #fff 50%, #d4fbe3 100%);
+}
+
+.faceid .game-icon {
+  background: #34c759;
+  transform: rotate(-5deg);
+}
+
+.category-list {
+  gap: 16px;
+}
+
+.category-card {
+  padding-right: 14px;
+}
+
+.category-badge {
+  position: absolute;
+  top: -14px;
+  right: 16px;
+  padding: 4px 11px;
+  border-radius: 12px;
+  border: 3px solid var(--ink);
+  background: #34c759;
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 900;
+  transform: rotate(3deg);
+  white-space: nowrap;
+}
+
+.category-arrow {
+  flex: none;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink-soft);
+  padding-left: 2px;
+}
+
+.category-topbar {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.btn-back {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 3px solid var(--ink);
+  background: var(--white);
+  box-shadow: 0 4px 0 var(--ink);
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.btn-back:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.category-hero {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.category-hero-icon {
+  width: 76px;
+  height: 76px;
+  font-size: 44px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.category-hero-title {
+  margin: 12px 0 0;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.category-hero-desc {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+/* ---------- Loader Detail (Size + Speed + Cache) ---------- */
+.loader-detail {
+  margin-top: 6px;
+  min-height: 18px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.loader-detail.cached {
+  color: #129c72;
+}

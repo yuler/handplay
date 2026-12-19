@@ -1,9 +1,9 @@
-import { sfx } from '../audio/sfx';
-import { drawHandLines, HandLink } from './cursor';
+import { sfx } from '../../audio/sfx';
+import { drawHandLines, HandLink } from '../cursor';
 import { drawCalicoKitten, drawCatWand } from './kittyArt';
-import { FxSystem } from './particles';
-import { CANDY, EMOJI_FONT, font, INK, stickerPill } from './theme';
-import type { GameController, GameOverSummary, SensorFrame } from './types';
+import { FxSystem } from '../particles';
+import { CANDY, EMOJI_FONT, font, INK, stickerPill } from '../theme';
+import type { GameController, GameOverSummary, SensorFrame } from '../types';
 
 type TreatKind = 'fish' | 'yarn' | 'butterfly' | 'can';
 
